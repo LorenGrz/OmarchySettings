@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# pokefetch: pokémon al azar a la izquierda y fastfetch a la derecha (lo llaman .zshrc/.bashrc al abrir la terminal).
+# El pokémon nunca es más alto que fastfetch (INFO_H): grande si cabe, si no chico; si la terminal no da, nada.
+# Arte: https://gitlab.com/phoneybadger/pokemon-colorscripts (solo texto ANSI), clonado por packages.sh en $ART.
+#   pokefetch [nombre]   un pokémon puntual (ej: pokefetch pikachu); sin nombre, uno al azar (1/32 shiny)
+#   pokefetch --replay   el mismo pokémon que la última vez en esta shell, redibujado para el tamaño actual
+#                        (lo usa bottom-prompt.zsh al redimensionar, vía BOTTOM_PROMPT_HEADER_CMD)
+# Cada línea se recorta con "…" al ancho de la terminal: nunca llega al borde, así no se parte ni corre el arte.
+set -uo pipefail
+
+ART="${POKEFETCH_ART:-$HOME/.local/share/pokemon-colorscripts}/colorscripts"
+INFO_W=24   # columnas mínimas para la columna de fastfetch; lo que no entre se recorta con "…"
+INFO_H=13   # filas de fastfetch: el pokémon no puede ser más alto que esto
+
+command -v fastfetch >/dev/null 2>&1 || exit 0
+
+# Shell real (el padre de este script) para el módulo Shell de fastfetch: con la tubería a fit, fastfetch
+# vería bash como padre. "zsh 5.9.2 (x86_64...)" -> "zsh 5.9.2".
+parent=$(ps -o comm= -p "$PPID" 2>/dev/null)
+[[ "$parent" == @(zsh|bash|fish) ]] && export POKEFETCH_SHELL="$("$parent" --version 2>/dev/null | head -1 | awk -v s="$parent" '{ v = $2; if (s == "bash") { v = $4; sub(/\(.*/, "", v) } print s, v }')"
+
+cols=$(tput cols 2>/dev/null || echo 80)
+lines=$(tput lines 2>/dev/null || echo 24)
+
+# Ancho (sin códigos de color) y alto de un archivo de arte.
+art_size() { sed 's/\x1b\[[0-9;]*m//g' "$1" | awk '{ if (length > w) w = length } END { print w + 0, NR }'; }
+
+# fit <ancho>: recorta cada línea a <ancho> columnas visibles con "…" al final. Entiende los códigos de color y el
+# salto de columna (ESC[nG) que usa fastfetch para la columna de info; emojis anchos cuentan 2.
+fit() {
+  perl -CS -Mutf8 -e '
+    my $max = shift;
+    my $re = qr/(\e\[[0-9;?]*[A-Za-z]|\e\][^\a]*\a|\X)/s;
+    sub width { $_[0] =~ /\p{Ea=W}|\p{Ea=F}/ ? 2 : 1 }
+    while (my $line = <STDIN>) {
+      chomp $line;
+      my @tok = $line =~ /$re/g;
+      my ($col, $over) = (0, 0);
+      for (@tok) {
+        if (/^\e\[(\d*)G$/) { $col = ($1 || 1) - 1; next }
+        next if /^\e/;
+        $col += width($_); $over = 1 if $col > $max;
+      }
+      unless ($over) { print "$line\n"; next }
+      my $out = ""; $col = 0;
+      for (@tok) {
+        if (/^\e\[(\d*)G$/) { $col = ($1 || 1) - 1; $out .= $_; next }
+        if (/^\e/) { $out .= $_; next }
+        my $w = width($_);
+        if ($col + $w > $max - 1) { $out .= "…"; last }
+        $out .= $_; $col += $w;
+      }
+      print "$out\e[0m\n";
+    }' "$1"
+}
+
+# Última elección de esta shell (para --replay): "<kind> <nombre>" en un archivo por shell.
+STATE="${XDG_RUNTIME_DIR:-/tmp}/pokefetch.$PPID"
+replay=0
+[[ "${1:-}" == --replay ]] && { replay=1; shift; }
+
+logo=""
+if [[ -d "$ART/small/regular" ]]; then
+  kind=regular
+  ((RANDOM % 32 == 0)) && kind=shiny
+  if ((replay)) && [[ -r "$STATE" ]] && read -r skind sname <"$STATE" && [[ -n "${sname:-}" ]]; then
+    kind=$skind; name=$sname
+  elif [[ -n "${1:-}" ]]; then
+    name=$1
+  else
+    # Solo pokémon cuyo arte chico no supere la altura de fastfetch (wc -l: los códigos ANSI no suman líneas)
+    mapfile -t files < <(cd "$ART/small/$kind" && wc -l * | awk -v m="$INFO_H" '$2 != "total" && $1 <= m { print $2 }')
+    ((${#files[@]})) || files=("$ART/small/regular"/*)
+    name=$(basename "${files[RANDOM % ${#files[@]}]}")
+  fi
+  printf '%s %s\n' "$kind" "$name" >"$STATE" 2>/dev/null
+  for size in large small; do
+    f="$ART/$size/$kind/$name"
+    [[ -f "$f" ]] || continue
+    read -r w h < <(art_size "$f")
+    if ((w + INFO_W + 4 <= cols && h <= INFO_H)); then
+      logo=$f
+      break
+    fi
+  done
+  # Nombre lindo para el módulo de fastfetch: "charizard-mega-x" -> "Charizard Mega X" (+ ✨ si es shiny)
+  pretty=$(sed -E 's/-/ /g; s/\b(.)/\u\1/g' <<<"$name")
+  [[ $kind == shiny ]] && pretty="$pretty ✨"
+  export POKEFETCH_NAME="$pretty"
+fi
+
+# Si no entra el pokémon junto a la info (o no hay arte instalado): solo la info, recortada; si ni eso entra, nada.
+# --pipe false: fastfetch escribe a un pipe (fit) pero tiene que seguir mandando colores.
+if [[ -n "$logo" ]]; then
+  fastfetch --pipe false --logo "$logo" --logo-type file-raw --logo-padding-top 1 --logo-padding-right 3 | fit $((cols - 1))
+elif ((cols >= INFO_W && lines > INFO_H / 2)); then
+  fastfetch --pipe false --logo none | fit $((cols - 1))
+fi
+exit 0

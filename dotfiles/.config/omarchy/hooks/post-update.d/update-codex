@@ -1,0 +1,22 @@
+#!/bin/bash
+
+set -e
+
+echo "Updating Codex CLI..."
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise is not available; skipping Codex CLI update"
+  exit 0
+fi
+
+node_root=$(mise where node@latest 2>/dev/null || true)
+if [[ -z $node_root || ! -x $node_root/bin/npm ]]; then
+  echo "node@latest is not available through mise; skipping Codex CLI update"
+  exit 0
+fi
+
+"$node_root/bin/npm" install -g @openai/codex@latest
+
+if command -v codex >/dev/null 2>&1; then
+  codex --version
+fi

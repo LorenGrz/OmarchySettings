@@ -1,0 +1,10 @@
+android-sdk-cmdline-tools-latest
+android-studio
+ani-cli
+antigravity
+antigravity-cli
+claude
+insomnia-bin
+kiro-ide
+mongodb-compass-bin
+orca-ide-bin

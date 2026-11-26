@@ -1,0 +1,8 @@
+.install-backups/
+*.tmp
+*.bak
+*.bak.*
+*~
+.DS_Store
+# Omarchy creates this symlink to the active theme on each machine
+dotfiles/.config/nvim/lua/plugins/theme.lua

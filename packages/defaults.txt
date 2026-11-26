@@ -1,0 +1,7 @@
+# Grupo "defaults": paquetes del escritorio y la red (./packages.sh --group defaults).
+# Tienen que existir también en pacman.txt o aur.txt (esos siguen siendo la lista completa que genera --export).
+openvpn
+networkmanager-openvpn
+tailscale
+qt5-wayland
+owe-lockfeed

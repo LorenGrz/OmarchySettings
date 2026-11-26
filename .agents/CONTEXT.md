@@ -1,0 +1,22 @@
+# OmarchySettings - Repository Context
+
+## Purpose
+
+A shareable Omarchy setup: the user override layer (Hyprland, shell, terminal, editors, scripts and package lists) that turns a fresh Omarchy install into this desktop. Nothing personal lives here: identity and machine-specific settings go in optional local files (see README, "Personal overrides"), kept by the author in a separate private repo, `omarchy-loren`.
+
+## Stack
+
+_Not detected automatically - fill in._
+
+## Commands
+
+See AGENTS.md for detected commands.
+
+## Repo facts
+
+- Owner: LorenGrz
+- Base branch: `main`. Single branch flow on `main`. See "Workflow contract" in AGENTS.md for the full picture and what's actually enforced.
+
+- Terminal: zsh prompt pinned to the bottom (`dotfiles/.config/zsh/bottom-prompt.zsh`) and pokefetch redrawn on resize until the first command; both tested in real Ghostty with Hyprland tiling (2026-11-08).
+
+Last validated: 2026-11-08

@@ -1,0 +1,24 @@
+# Grupo "terminal": paquetes de CLI y desarrollo (./packages.sh --group terminal).
+# Tienen que existir también en pacman.txt o aur.txt (esos siguen siendo la lista completa que genera --export).
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+ghostty
+neovim
+vim
+github-cli
+github-copilot-cli
+aws-cli-v2
+lazydocker
+tree
+wget
+xmlstarlet
+rust
+clang
+llvm
+cppdap
+node-gyp
+nodejs-nopt
+semver
+rhash
+libqalculate

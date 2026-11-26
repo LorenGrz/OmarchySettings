@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# packages.sh: instala lo que hay que descargar antes de enlazar los dotfiles (install.sh).
+#   packages/pacman.txt   paquetes de los repos (incluye el de Omarchy) que agregué encima de Omarchy
+#   packages/aur.txt      paquetes de AUR
+#   packages/webapps.txt  web apps (nombre|url|ícono); Slack va como web app, no la app nativa
+#   packages/vscode-extensions.txt  extensiones de VS Code (code --install-extension; grupo apps)
+#   + arte de pokemon-colorscripts para pokefetch (pokémon + fastfetch al abrir la terminal; solo texto, sin código)
+#   + servicios de usuario que tienen que quedar habilitados
+# Sin flags instala todo. Por grupo (lo usa omarchy-loren/setup.sh):
+#   ./packages.sh --group defaults|terminal|apps   instala solo ese grupo
+#   ./packages.sh --list defaults|terminal|apps    muestra qué instalaría (no instala ni pide sudo)
+#   packages/defaults.txt y packages/terminal.txt definen esos dos grupos; apps = el resto de pacman.txt + aur.txt
+#   + webapps.txt + vscode-extensions.txt. defaults habilita owed/bt-agent; terminal clona el arte de pokémon.
+# Idempotente: lo que ya está se saltea. Las listas se regeneran con: ./packages.sh --export
+set -euo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PKG_DIR="$ROOT_DIR/packages"
+# Paquetes propios de esta máquina (CPU, GPU, kernel, firmware) o de la instalación de Omarchy: no se exportan.
+MACHINE_PKGS="amd-ucode intel-ucode linux efibootmgr fwupd lib32-vulkan-radeon vulkan-radeon omarchy omarchy-keyring omarchy-settings sudo"
+USER_SERVICES="owed bt-agent"
+SERVICES_defaults="owed bt-agent"
+NATIVE_INSTEAD_OF_WEBAPP="slack-desktop slack-electron"
+
+log() { printf '[packages] %s\n' "$*"; }
+list() { grep -v '^\s*#' "$1" | grep -v '^\s*$' || true; }
+
+export_lists() {
+  local base
+  base=$(cat "${OMARCHY_PATH:-/usr/share/omarchy}"/install/omarchy-{base,other}.packages 2>/dev/null \
+    | sed 's/#.*//' | tr -s ' \t' '\n' | grep -v '^$' | sort -u)
+  comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$base") \
+    | comm -23 - <(pacman -Qqem | sort) \
+    | grep -vxF -f <(tr ' ' '\n' <<<"$MACHINE_PKGS") >"$PKG_DIR/pacman.txt"
+  pacman -Qqem | sort >"$PKG_DIR/aur.txt"
+  log "exportado: $(wc -l <"$PKG_DIR/pacman.txt") de repos, $(wc -l <"$PKG_DIR/aur.txt") de AUR"
+  # local.* son extensiones que instala Omarchy (tema), no están en el marketplace.
+  if command -v code >/dev/null; then
+    code --list-extensions | grep -v '^local\.' | sort >"$PKG_DIR/vscode-extensions.txt"
+    log "exportado: $(wc -l <"$PKG_DIR/vscode-extensions.txt") extensiones de VS Code"
+  fi
+}
+
+# yay compila AUR un buen rato y recién al final instala con sudo: si la contraseña se venció en el medio,
+# falla todo lo de AUR. Pide sudo una vez al principio y lo mantiene vivo hasta que termina el script.
+keep_sudo() {
+  if ! sudo -v; then
+    log "sin sudo no se puede instalar; corré ./packages.sh desde una terminal"
+    exit 1
+  fi
+  while kill -0 "$$" 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done &
+}
+
+# Paquetes de un grupo, uno por línea. defaults/terminal salen de su lista; apps es lo que no está en ninguna de las dos.
+group_pkgs() {
+  case "$1" in
+    defaults|terminal) list "$PKG_DIR/$1.txt" ;;
+    apps)
+      { list "$PKG_DIR/pacman.txt"; list "$PKG_DIR/aur.txt"; } \
+        | grep -vxF -f <({ list "$PKG_DIR/defaults.txt"; list "$PKG_DIR/terminal.txt"; } | sed '$a\') || true ;;
+  esac
+}
+
+# Reparte los paquetes de un grupo en repo (repo) y AUR (aur): AUR si está en aur.txt, si no repos.
+split_group() {
+  local pkg
+  repo=() aur=()
+  while IFS= read -r pkg; do
+    [[ -z "$pkg" ]] && continue
+    if list "$PKG_DIR/aur.txt" | grep -qxF "$pkg"; then aur+=("$pkg"); else repo+=("$pkg"); fi
+  done < <(group_pkgs "$1")
+}
+
+install_packages() {
+  if [[ -n "${1:-}" ]]; then
+    split_group "$1"
+  else
+    mapfile -t repo < <(list "$PKG_DIR/pacman.txt")
+    mapfile -t aur < <(list "$PKG_DIR/aur.txt")
+  fi
+  if ((${#repo[@]})); then
+    log "repos: ${#repo[@]} paquetes"
+    omarchy pkg add "${repo[@]}"
+  fi
+  if ((${#aur[@]})); then
+    log "AUR: ${#aur[@]} paquetes"
+    omarchy pkg aur add "${aur[@]}" || log "algunos de AUR fallaron; reintentá con: omarchy pkg aur add <paquete>"
+  fi
+}
+
+install_webapps() {
+  local name url icon
+  # shellcheck disable=SC2086
+  omarchy pkg drop $NATIVE_INSTEAD_OF_WEBAPP || true
+  while IFS='|' read -r name url icon; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    if grep -qs "omarchy-launch-webapp \"$url\"" "$HOME/.local/share/applications/$name.desktop"; then
+      log "ok: web app $name"
+    else
+      omarchy webapp install "$name" "$url" "$icon"
+      log "web app: $name -> $url"
+    fi
+  done <"$PKG_DIR/webapps.txt"
+}
+
+install_vscode_extensions() {
+  local ext installed
+  if ! command -v code >/dev/null; then
+    log "VS Code no está instalado; se saltean las extensiones"
+    return
+  fi
+  installed=$(code --list-extensions | tr '[:upper:]' '[:lower:]')
+  while IFS= read -r ext; do
+    if grep -qxF "${ext,,}" <<<"$installed"; then
+      log "ok: extensión $ext"
+    else
+      code --install-extension "$ext" >/dev/null && log "extensión: $ext" \
+        || log "no pude instalar la extensión $ext"
+    fi
+  done < <(list "$PKG_DIR/vscode-extensions.txt")
+}
+
+install_pokemon_art() {   # lo usa ~/.local/bin/pokefetch (dotfiles); son archivos de texto ANSI, no se ejecuta nada
+  local dst="$HOME/.local/share/pokemon-colorscripts"
+  if [[ -d "$dst/.git" ]]; then
+    log "ok: arte de pokémon"
+  else
+    git clone -q --depth 1 https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$dst" \
+      && log "arte de pokémon en $dst" || log "no pude clonar pokemon-colorscripts"
+  fi
+}
+
+enable_services() {
+  local svc
+  for svc in ${1:-$USER_SERVICES}; do
+    if systemctl --user cat "$svc.service" >/dev/null 2>&1; then
+      systemctl --user enable --now "$svc.service" >/dev/null 2>&1 && log "ok: servicio $svc" \
+        || log "no pude habilitar $svc; probá: systemctl --user enable --now $svc"
+    else
+      log "servicio $svc no instalado todavía; se saltea"
+    fi
+  done
+}
+
+check_group() {
+  case "${1:-}" in
+    defaults|terminal|apps) ;;
+    *) usage; exit 1 ;;
+  esac
+}
+
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+
+list_group() {
+  local pkg
+  check_group "${1:-}"
+  group_pkgs "$1"
+  case "$1" in
+    defaults) echo "# servicios: $SERVICES_defaults" ;;
+    terminal) echo "# arte de pokémon: pokemon-colorscripts" ;;
+    apps)
+      while IFS='|' read -r name _; do
+        [[ -z "$name" || "$name" == \#* ]] || echo "# web app: $name"
+      done <"$PKG_DIR/webapps.txt"
+      list "$PKG_DIR/vscode-extensions.txt" | sed 's/^/# extensión de VS Code: /'
+      ;;
+  esac
+}
+
+install_group() {
+  check_group "${1:-}"
+  keep_sudo
+  install_packages "$1"
+  case "$1" in
+    defaults) enable_services "$SERVICES_defaults" ;;
+    terminal) install_pokemon_art ;;
+    apps) install_webapps; install_vscode_extensions ;;
+  esac
+  log "listo ($1)"
+}
+
+case "${1:-}" in
+  --export) export_lists ;;
+  --list) list_group "${2:-}" ;;
+  --group) install_group "${2:-}" ;;
+  "") keep_sudo; install_packages; install_webapps; install_vscode_extensions; install_pokemon_art; enable_services; log "listo" ;;
+  *) usage; exit 1 ;;
+esac

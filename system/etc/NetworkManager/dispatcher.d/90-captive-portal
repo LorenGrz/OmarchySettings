@@ -1,0 +1,110 @@
+#!/bin/bash
+# NetworkManager dispatcher: captive portal handler.
+#
+# Omarchy pins DNS to Cloudflare (DoT). Captive portals usually block external
+# DNS until you log in, so the portal page never resolves and nothing on a
+# Hyprland desktop opens it. On PORTAL/LIMITED connectivity this script:
+#   1. points the default-route link at the DHCP-provided DNS (runtime only),
+#   2. opens the portal URL in the graphical user's default browser.
+# On FULL connectivity it restores the previous per-link DNS settings.
+
+[[ $2 == "connectivity-change" ]] || exit 0
+
+STATE_DIR=/run/captive-portal
+CHECK_URL=http://ping.archlinux.org/nm-check.txt
+FALLBACK_URL=http://neverssl.com
+OPEN_COOLDOWN=120
+
+mkdir -p "$STATE_DIR"
+log() { logger -t captive-portal "$*"; }
+
+if [[ $CONNECTIVITY_STATE == NONE ]]; then
+  rm -f "$STATE_DIR"/*
+  exit 0
+fi
+
+iface=$(ip route show default | awk '{print $5; exit}')
+[[ -n $iface ]] || exit 0
+
+dhcp_dns() {
+  nmcli -g DHCP4.OPTION device show "$iface" | tr '|' '\n' |
+    awk -F' = ' '/^ *domain_name_servers/ {print $2; exit}'
+}
+
+override_dns() {
+  [[ -f $STATE_DIR/$iface ]] && return
+  local servers
+  servers=$(dhcp_dns)
+  [[ -z $servers ]] && servers=$(ip route show default dev "$iface" | awk '{print $3; exit}')
+  [[ -z $servers ]] && return
+  {
+    echo "dns=$(resolvectl dns "$iface" | cut -d: -f2- | xargs)"
+    echo "dot=$(resolvectl dnsovertls "$iface" | cut -d: -f2- | xargs)"
+  } >"$STATE_DIR/$iface"
+  # shellcheck disable=SC2086
+  resolvectl dns "$iface" $servers
+  resolvectl dnsovertls "$iface" no
+  resolvectl flush-caches
+  log "using DHCP DNS on $iface: $servers"
+}
+
+restore_dns() {
+  local f=$STATE_DIR/$iface
+  [[ -f $f ]] || return
+  local dns dot
+  dns=$(sed -n 's/^dns=//p' "$f")
+  dot=$(sed -n 's/^dot=//p' "$f")
+  # shellcheck disable=SC2086
+  [[ -n $dns ]] && resolvectl dns "$iface" $dns
+  [[ -n $dot ]] && resolvectl dnsovertls "$iface" "$dot"
+  resolvectl flush-caches
+  rm -f "$f"
+  log "restored DNS on $iface: $dns"
+}
+
+graphical_user() {
+  loginctl list-sessions --no-legend | awk '$4 == "seat0" {print $3; exit}'
+}
+
+as_user() {
+  local user=$1 uid
+  shift
+  uid=$(id -u "$user")
+  runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" "$@"
+}
+
+open_portal() {
+  local stamp=$STATE_DIR/opened now user url
+  now=$(date +%s)
+  if [[ -f $stamp ]] && ((now - $(<"$stamp") < OPEN_COOLDOWN)); then
+    return
+  fi
+  user=$(graphical_user)
+  [[ -n $user ]] || return
+  url=$(curl -s -o /dev/null -m 5 -w '%{redirect_url}' "$CHECK_URL")
+  [[ -z $url ]] && url=$FALLBACK_URL
+  echo "$now" >"$stamp"
+  log "opening portal $url for $user"
+  as_user "$user" notify-send -a "Wi-Fi" "Captive portal" "Log in to the network in your browser"
+  as_user "$user" systemd-run --user --collect --quiet xdg-open "$url"
+}
+
+case "$CONNECTIVITY_STATE" in
+PORTAL)
+  override_dns
+  open_portal
+  ;;
+LIMITED)
+  # DNS may be what's blocked: switch to DHCP DNS and re-check, which emits
+  # PORTAL (and re-runs this script) if a portal is really there.
+  override_dns
+  (sleep 2 && nmcli networking connectivity check >/dev/null) &
+  ;;
+FULL)
+  restore_dns
+  rm -f "$STATE_DIR/opened"
+  ;;
+esac
+
+exit 0

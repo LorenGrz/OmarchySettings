@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# suspend-later: suspende la PC en unos segundos, pensado para pedírselo a un agente (T3 Code) desde otro equipo.
+#   suspend-later           revisa trabajo activo; si no hay, programa la suspensión en 30 s
+#   suspend-later --force   suspende aunque haya trabajo activo
+#   suspend-later --cancel  cancela una suspensión programada
+# La demora deja que el agente termine de responder antes de que se corte la conexión remota.
+# Corre como timer del systemd de usuario: polkit lo autoriza con la sesión gráfica activa, sin contraseña.
+# T3 Code toma un inhibidor «block» de sleep mientras un agente trabaja, y el agente que pidió suspender sigue
+# activo a los 30 s: ese inhibidor se ignora. Si otra app bloquea el sleep, se respeta y no se suspende.
+set -uo pipefail
+
+UNIT=suspend-later
+DELAY=30s
+
+case "${1:-}" in
+  --cancel)
+    if systemctl --user stop "$UNIT.timer" 2>/dev/null; then echo "Suspensión cancelada."; else echo "No había suspensión programada."; fi
+    exit 0 ;;
+  --fire)
+    others=$(busctl --json=short call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager ListInhibitors |
+      jq -r '.data[0][] | select(.[3] == "block" and (.[0] | split(":") | index("sleep")) and .[1] != "T3 Code") | "\(.[1]): \(.[2])"')
+    if [[ -n "$others" ]]; then
+      printf 'No suspendo, otra app bloquea el sleep:\n%s\n' "$others" >&2
+      notify-send "suspend-later" "No suspendí, otra app bloquea el sleep: $others" 2>/dev/null
+      exit 1
+    fi
+    # Saltear inhibidores pide contraseña por polkit; /etc/sudoers.d/suspend-later permite solo este comando sin contraseña.
+    exec sudo -n /usr/bin/systemctl suspend --check-inhibitors=no ;;
+  --force | "") ;;
+  *) echo "Uso: suspend-later [--force | --cancel]" >&2; exit 2 ;;
+esac
+
+if systemctl --user is-active --quiet "$UNIT.timer"; then
+  echo "Ya hay una suspensión programada (suspend-later --cancel para frenarla)."
+  exit 0
+fi
+
+if [[ "${1:-}" != --force ]]; then
+  active=""
+  if command -v docker >/dev/null; then
+    containers=$(docker ps --format '{{.Names}}' 2>/dev/null)
+    [[ -n "$containers" ]] && active+="Contenedores Docker corriendo:"$'\n'"$(sed 's/^/  /' <<<"$containers")"$'\n'
+  fi
+  # Solo trabajo que termina (install, build, test); dev servers y servidores MCP (npm exec) quedan afuera porque corren siempre.
+  # Maven y Gradle corren como java, por eso se buscan por su clase principal. Se excluye el shell que llamó a este script.
+  builds=$(pgrep -a -f '(^|/)(pnpm|npm|yarn)( run)? (install|i|ci|add|build|test)( |$)|(^|/)(cargo|make|tsc|jest)( |$)|vitest run|org\.codehaus\.plexus\.classworlds|org\.gradle\.launcher' | grep -v suspend-later)
+  [[ -n "$builds" ]] && active+="Procesos de build:"$'\n'"$(cut -c1-120 <<<"$builds" | sed 's/^/  /')"$'\n'
+  if [[ -n "$active" ]]; then
+    printf '%sNo suspendo. Para suspender igual: suspend-later --force\n' "$active"
+    exit 1
+  fi
+fi
+
+# Una corrida anterior que falló deja la unidad cargada y systemd-run no puede reusar el nombre.
+systemctl --user reset-failed "$UNIT.service" "$UNIT.timer" 2>/dev/null
+systemd-run --user --quiet --unit="$UNIT" --on-active="$DELAY" "$(readlink -f "$0")" --fire || exit 1
+echo "La PC se suspende en $DELAY (suspend-later --cancel para frenarlo)."

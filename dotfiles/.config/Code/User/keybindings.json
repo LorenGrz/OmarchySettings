@@ -1,0 +1,79 @@
+// Coloque sus atajos de teclado en este archivo para sobreescribir los valores predeterminados
+[
+  {
+    "key": "ctrl+[Semicolon]",
+    "command": "workbench.action.terminal.toggleTerminal",
+    "when": "terminal.active",
+  },
+  {
+    "key": "ctrl+shift+b",
+    "command": "workbench.action.toggleSidebarVisibility",
+  },
+  {
+    "key": "ctrl+b",
+    "command": "-workbench.action.toggleSidebarVisibility",
+  },
+  {
+    "key": "ctrl+]",
+    "command": "workbench.files.action.focusFilesExplorer",
+    "when": "!isSessionsWindow",
+  },
+  {
+    "key": "ctrl+w",
+    "command": "-workbench.action.closeActiveEditor",
+  },
+  {
+    "key": "ctrl+n",
+    "command": "explorer.newFile",
+  },
+  {
+    "key": "ctrl+m",
+    "command": "explorer.newFolder",
+  },
+  {
+    "key": "ctrl+w",
+    "command": "workbench.action.closeActiveEditor",
+  },
+  {
+    "key": "shift+alt+[Semicolon]",
+    "command": "workbench.action.terminal.split",
+    "when": "terminalProcessSupported || terminalWebExtensionContributedProfile",
+  },
+  {
+    "key": "ctrl+[",
+    "command": "workbench.action.splitEditor",
+  },
+  {
+    "key": "ctrl+enter ctrl+enter",
+    "command": "markdown.reopenAsPreview",
+  },
+  {
+    "key": "ctrl+space",
+    "command": "editor.action.revealDefinition",
+    "when": "editorHasDefinitionProvider",
+  },
+  {
+    "key": "ctrl+space",
+    "command": "editor.action.goToTypeDefinition",
+    "when": "editorHasTypeDefinitionProvider",
+  },
+  {
+    "key": "ctrl+p ctrl+p",
+    "command": "~remote.forwardedPortsContainer",
+  },
+  {
+    "key": "ctrl+alt+r",
+    "command": "-workbench.action.terminal.runRecentCommand",
+    "when": "terminalFocus && terminalHasBeenCreated && !accessibilityModeEnabled || terminalFocus && terminalProcessSupported && !accessibilityModeEnabled",
+  },
+  {
+    "key": "ctrl+alt+r",
+    "command": "-workbench.action.terminal.sendSequence",
+    "when": "accessibilityModeEnabled && terminalFocus",
+  },
+  {
+    "key": "ctrl+alt+g",
+    "command": "-workbench.action.terminal.sendSequence",
+    "when": "terminalFocus",
+  },
+]

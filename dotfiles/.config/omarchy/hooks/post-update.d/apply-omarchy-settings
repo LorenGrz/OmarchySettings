@@ -1,0 +1,16 @@
+#!/bin/bash
+set -e
+
+repo="${OMARCHY_SETTINGS_DIR:-$HOME/projects/omarchy/settings}"
+
+if [[ ! -x "$repo/install.sh" ]]; then
+  echo "omarchy-settings installer not found at $repo/install.sh; skipping"
+  exit 0
+fi
+
+echo "Re-applying OmarchySettings overrides..."
+
+OMARCHY_SETTINGS_APPLY_THEME=0 \
+OMARCHY_SETTINGS_RELOAD_DESKTOP=0 \
+OMARCHY_SETTINGS_SET_SHELL=0 \
+  "$repo/install.sh"
