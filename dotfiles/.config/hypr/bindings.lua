@@ -19,15 +19,14 @@ hl.unbind("SUPER + SHIFT + SLASH") -- was: Passwords
 hl.unbind("SUPER + SHIFT + S") -- was: Google Maps (moved to Spotify below)
 hl.unbind("SUPER + SHIFT + W") -- was: Omawrite (moved to WhatsApp below)
 hl.unbind("SUPER + SHIFT + G") -- was: Signal (moved to Gemini below)
-hl.unbind("SUPER + SHIFT + RETURN") -- was: Browser (moved to Zen below)
+hl.unbind("SUPER + SHIFT + RETURN") -- was: Browser (moved to Chrome below)
 
-o.bind("SUPER + SHIFT + RETURN", "Zen", "zen-browser")
+o.bind("SUPER + SHIFT + RETURN", "Chrome", { launch = "google-chrome-stable" })
 -- Lenovo snip key (scissors) sends SUPER + SHIFT + S: use it for screenshots.
 o.bind("SUPER + SHIFT + S", "Screenshot", "omarchy-capture-screenshot")
--- Spotify stays on SUPER + SHIFT + M, but the default omarchy-launch-spotify
--- also matches window titles, so any window titled "...spotify..." (e.g. a
--- terminal) got focused instead of opening the app. Match the class only.
-o.rebind("SUPER + SHIFT + M", "Music", [=[addr=$(hyprctl clients -j | jq -r '[.[] | select(.class | test("^spotify$"; "i"))][0].address // empty'); if [ -n "$addr" ]; then hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"; else setsid uwsm-app -- /usr/bin/spotify; fi]=]) -- was: omarchy-launch-spotify
+-- Spotify as a Chrome web app instead of the desktop app (~1.9 GB less RAM; no
+-- offline downloads were in use). Spotify Connect still works from the web player.
+o.rebind("SUPER + SHIFT + M", "Music", { webapp = "https://open.spotify.com/", focus = true }) -- was: omarchy-launch-spotify
 o.bind("SUPER + SHIFT + G", "Gemini", { webapp = "https://gemini.google.com/app", focus = true })
 o.bind("SUPER + CTRL + SHIFT + D", "Discord", { webapp = "https://discord.com/channels/@me", focus = true })
 o.rebind("SUPER + SHIFT + B", "Chrome", { launch = "google-chrome-stable" })
