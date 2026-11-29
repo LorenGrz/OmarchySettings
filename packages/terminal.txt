@@ -5,7 +5,6 @@ zsh-autosuggestions
 zsh-syntax-highlighting
 ghostty
 neovim
-vim
 github-cli
 github-copilot-cli
 aws-cli-v2

@@ -2,6 +2,7 @@
 # packages.sh: instala lo que hay que descargar antes de enlazar los dotfiles (install.sh).
 #   packages/pacman.txt   paquetes de los repos (incluye el de Omarchy) que agregué encima de Omarchy
 #   packages/aur.txt      paquetes de AUR
+#   packages/artcraft.txt apps de ArtCraft (repo de pacman [artcraft]); se saltean si ese repo no está configurado
 #   packages/webapps.txt  web apps (nombre|url|ícono); Slack va como web app, no la app nativa
 #   packages/vscode-extensions.txt  extensiones de VS Code (code --install-extension; grupo apps)
 #   + arte de pokemon-colorscripts para pokefetch (pokémon + fastfetch al abrir la terminal; solo texto, sin código)
@@ -10,12 +11,15 @@
 #   ./packages.sh --group defaults|terminal|apps   instala solo ese grupo
 #   ./packages.sh --list defaults|terminal|apps    muestra qué instalaría (no instala ni pide sudo)
 #   packages/defaults.txt y packages/terminal.txt definen esos dos grupos; apps = el resto de pacman.txt + aur.txt
-#   + webapps.txt + vscode-extensions.txt. defaults habilita owed/bt-agent; terminal clona el arte de pokémon.
+#   + artcraft.txt + webapps.txt + vscode-extensions.txt. defaults habilita owed/bt-agent; terminal clona el arte de pokémon.
 # Idempotente: lo que ya está se saltea. Las listas se regeneran con: ./packages.sh --export
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PKG_DIR="$ROOT_DIR/packages"
+# Apps de ArtCraft: vienen del repo [artcraft] (getartcraft.com), que una instalación nueva no tiene.
+ARTCRAFT_RE='^ai\.storyteller\.'
+ARTCRAFT_REPO_URL="https://getartcraft.com"
 # Paquetes propios de esta máquina (CPU, GPU, kernel, firmware) o de la instalación de Omarchy: no se exportan.
 MACHINE_PKGS="amd-ucode intel-ucode linux efibootmgr fwupd lib32-vulkan-radeon vulkan-radeon omarchy omarchy-keyring omarchy-settings sudo"
 USER_SERVICES="owed bt-agent"
@@ -29,11 +33,15 @@ export_lists() {
   local base
   base=$(cat "${OMARCHY_PATH:-/usr/share/omarchy}"/install/omarchy-{base,other}.packages 2>/dev/null \
     | sed 's/#.*//' | tr -s ' \t' '\n' | grep -v '^$' | sort -u)
-  comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$base") \
-    | comm -23 - <(pacman -Qqem | sort) \
-    | grep -vxF -f <(tr ' ' '\n' <<<"$MACHINE_PKGS") >"$PKG_DIR/pacman.txt"
-  pacman -Qqem | sort >"$PKG_DIR/aur.txt"
-  log "exportado: $(wc -l <"$PKG_DIR/pacman.txt") de repos, $(wc -l <"$PKG_DIR/aur.txt") de AUR"
+  local repo
+  # pacman -Qm compara contra los repos: si uno de terceros tiene la base inconsistente, se queja por stderr.
+  repo=$(comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$base") \
+    | comm -23 - <(pacman -Qqem 2>/dev/null | sort) \
+    | grep -vxF -f <(tr ' ' '\n' <<<"$MACHINE_PKGS"))
+  grep -v "$ARTCRAFT_RE" <<<"$repo" >"$PKG_DIR/pacman.txt" || true
+  grep "$ARTCRAFT_RE" <<<"$repo" >"$PKG_DIR/artcraft.txt" || true
+  pacman -Qqem 2>/dev/null | sort >"$PKG_DIR/aur.txt"
+  log "exportado: $(wc -l <"$PKG_DIR/pacman.txt") de repos, $(wc -l <"$PKG_DIR/aur.txt") de AUR, $(wc -l <"$PKG_DIR/artcraft.txt") de ArtCraft"
   # local.* son extensiones que instala Omarchy (tema), no están en el marketplace.
   if command -v code >/dev/null; then
     code --list-extensions | grep -v '^local\.' | sort >"$PKG_DIR/vscode-extensions.txt"
@@ -86,6 +94,18 @@ install_packages() {
     log "AUR: ${#aur[@]} paquetes"
     omarchy pkg aur add "${aur[@]}" || log "algunos de AUR fallaron; reintentá con: omarchy pkg aur add <paquete>"
   fi
+}
+
+install_artcraft() {
+  local apps
+  mapfile -t apps < <(list "$PKG_DIR/artcraft.txt")
+  ((${#apps[@]})) || return 0
+  if ! pacman -Sl artcraft >/dev/null 2>&1; then
+    log "repo [artcraft] no configurado: se saltean ${#apps[@]} apps de ArtCraft (agregalo desde $ARTCRAFT_REPO_URL y volvé a correr)"
+    return 0
+  fi
+  log "ArtCraft: ${#apps[@]} apps"
+  omarchy pkg add "${apps[@]}"
 }
 
 install_webapps() {
@@ -162,6 +182,7 @@ list_group() {
       while IFS='|' read -r name _; do
         [[ -z "$name" || "$name" == \#* ]] || echo "# web app: $name"
       done <"$PKG_DIR/webapps.txt"
+      list "$PKG_DIR/artcraft.txt" | sed 's/^/# ArtCraft (repo [artcraft]): /'
       list "$PKG_DIR/vscode-extensions.txt" | sed 's/^/# extensión de VS Code: /'
       ;;
   esac
@@ -174,7 +195,7 @@ install_group() {
   case "$1" in
     defaults) enable_services "$SERVICES_defaults" ;;
     terminal) install_pokemon_art ;;
-    apps) install_webapps; install_vscode_extensions ;;
+    apps) install_artcraft; install_webapps; install_vscode_extensions ;;
   esac
   log "listo ($1)"
 }
@@ -183,6 +204,6 @@ case "${1:-}" in
   --export) export_lists ;;
   --list) list_group "${2:-}" ;;
   --group) install_group "${2:-}" ;;
-  "") keep_sudo; install_packages; install_webapps; install_vscode_extensions; install_pokemon_art; enable_services; log "listo" ;;
+  "") keep_sudo; install_packages; install_artcraft; install_webapps; install_vscode_extensions; install_pokemon_art; enable_services; log "listo" ;;
   *) usage; exit 1 ;;
 esac
