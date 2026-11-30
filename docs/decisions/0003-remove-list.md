@@ -10,9 +10,10 @@ Accepted
 
 ## Context
 
-This setup replaces several apps that Omarchy installs by default: LibreOffice and Pinta (replaced by the ArtCraft
-apps, `storytold-office` and `storytold-suite`), the document viewers Evince and Papers (PDFs open in the default
-browser), Chromium (Chrome is the default browser; Omarchy web apps accept it) and the HEY web app. `packages.sh`
+This setup replaces several apps that Omarchy installs by default: LibreOffice and Pinta (replaced by the ten ArtCraft
+apps, installed as their prebuilt `*craft-bin` AUR packages because building them from source takes hours), the
+document viewers Evince and Papers (PDFs open in the default browser) with `sushi`, Nautilus's quick previewer, which
+depends on Papers, Chromium (Chrome is the default browser; Omarchy web apps accept it) and the HEY web app. `packages.sh`
 could only install, so a fresh Omarchy install plus this repo brought them all back, and the removals had to be
 repeated by hand on each machine.
 
@@ -35,4 +36,6 @@ it and makes the same browser the `application/pdf` handler, since no document v
 ## Consequences
 
 - An `omarchy update` that reinstalls one of these (a migration) brings it back until `packages.sh` runs again.
+- `omarchy pkg drop` removes the whole list in one pacman transaction: if a dependency blocks one item, nothing is
+  removed and the run logs it. A package that depends on a removed one has to be listed too (as `sushi` is).
 - Adding a package back means deleting its line from `remove.txt`, or the next run removes it again.

@@ -3,9 +3,11 @@
 # Visores de documentos: los PDF se abren en Chrome (preferences/default-browser).
 evince
 papers
-# Office: lo reemplaza ArtCraft (storytold-office en aur.txt).
+# Vista previa de Nautilus (barra espaciadora): depende de papers, sale con él.
+sushi
+# Office: lo reemplazan WordCraft, GridCraft y DeckCraft de ArtCraft (aur.txt).
 libreoffice-fresh
-# Lo reemplazan las apps de ArtCraft (storytold-suite en aur.txt).
+# Lo reemplazan las apps de ArtCraft (aur.txt).
 pinta
 # El navegador por defecto es Chrome; los web apps de Omarchy funcionan con él.
 chromium
