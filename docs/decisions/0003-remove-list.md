@@ -10,7 +10,8 @@ Accepted
 
 ## Context
 
-This setup replaces several apps that Omarchy installs by default: LibreOffice and Pinta (replaced by the ten ArtCraft
+This setup replaces several apps that Omarchy installs by default, plus Papers, which was on the author's machine
+(Omarchy 4.5 ships Evince, not Papers; `omarchy pkg drop` skips what is not installed): LibreOffice and Pinta (replaced by the ten ArtCraft
 apps, installed as their prebuilt `*craft-bin` AUR packages because building them from source takes hours), the
 document viewers Evince and Papers (PDFs open in the default browser) with `sushi`, Nautilus's quick previewer, which
 depends on Papers, Chromium (Chrome is the default browser; Omarchy web apps accept it) and the HEY web app. `packages.sh`
@@ -24,8 +25,8 @@ launcher. `packages.sh` removes them after installing everything else (so the re
 `omarchy pkg drop` (skips what is not installed) and `omarchy webapp remove`. It runs in the `apps` group and in the
 full run. `--export` does not generate it: the list is kept by hand.
 
-The default browser lives in `preferences/default-browser` as an `omarchy default browser` name; `install.sh` applies
-it and makes the same browser the `application/pdf` handler, since no document viewer is left.
+The default browser and PDF handler that replace Chromium and the viewers are a separate decision:
+[ADR 0004](0004-default-browser-opens-pdfs.md).
 
 ## Alternatives considered
 

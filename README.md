@@ -87,12 +87,13 @@ Omarchy already installs and machine-specific packages such as microcode, kernel
 If you are running from a restricted shell, a container, Codex, or any environment where desktop reloads or `dconf` writes may fail, run only the dotfile linking step:
 
 ```bash
-OMARCHY_SETTINGS_APPLY_THEME=0 OMARCHY_SETTINGS_RELOAD_DESKTOP=0 ./install.sh
+OMARCHY_SETTINGS_APPLY_THEME=0 OMARCHY_SETTINGS_DEFAULT_BROWSER=0 OMARCHY_SETTINGS_RELOAD_DESKTOP=0 ./install.sh
 ```
 
 This still installs the dotfiles, but skips:
 
 - `omarchy theme set`;
+- `omarchy default browser` and the `application/pdf` handler (`xdg-mime`);
 - `hyprctl reload`;
 - `omarchy restart shell` (bar and launcher; Omarchy no longer ships waybar/walker restarts);
 - `omarchy restart terminal`.
@@ -135,8 +136,9 @@ Things the scripts do not do, learned on the last fresh install:
 5. Creates a symlink from `~/.config/...` to the repo file.
 6. Sets the login shell to `/usr/bin/zsh` when possible.
 7. Applies the preferred Omarchy theme from `preferences/current-theme`.
-8. Creates the dynamic btop theme symlink.
-9. Reloads Hyprland and restarts Waybar/Walker/terminal when possible.
+8. Sets the default browser from `preferences/default-browser` (skipped with a log line if it is not installed) and makes it the `application/pdf` handler.
+9. Creates the dynamic btop theme symlink.
+10. Reloads Hyprland and restarts Waybar/Walker/terminal when possible.
 
 Since Omarchy quattro, Hyprland is configured natively in Lua (`~/.config/hypr/hyprland.lua`) instead of sourced `.conf` files. It `require()`s `hypr.monitors`, `hypr.input`, `hypr.bindings`, and `hypr.looknfeel` by module name, so simply symlinking the matching `.lua` files into `~/.config/hypr/` is enough — no explicit sourcing step is needed anymore.
 
@@ -183,6 +185,8 @@ dotfiles/.config/xdg-terminals.list
 dotfiles/.zprofile
 dotfiles/.zshrc
 preferences/current-theme
+preferences/default-browser
+packages/remove.txt
 system/etc/NetworkManager/dispatcher.d/90-captive-portal
 ```
 

@@ -112,7 +112,8 @@ remove_unwanted() {
     case "$item" in
       webapp:*)
         if grep -qs '^Exec=.*omarchy-\(launch-webapp\|webapp-handler\)' "$HOME/.local/share/applications/${item#webapp:}.desktop"; then
-          omarchy webapp remove "${item#webapp:}" && log "web app quitada: ${item#webapp:}"
+          if omarchy webapp remove "${item#webapp:}"; then log "web app quitada: ${item#webapp:}"
+          else log "no pude quitar el web app ${item#webapp:}; reintentá con: omarchy webapp remove ${item#webapp:}"; fi
         fi
         ;;
       *) pkgs+=("$item") ;;
@@ -170,7 +171,7 @@ check_group() {
   esac
 }
 
-usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 
 list_group() {
   local pkg

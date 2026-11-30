@@ -5,10 +5,8 @@ deckcraft-bin
 designcraft-bin
 effectcraft-bin
 filmcraft-bin
-gridcraft-bin
 lightcraft-bin
 orca-ide-bin
 pdfcraft-bin
 photocraft-bin
 vectorcraft-bin
-wordcraft-bin

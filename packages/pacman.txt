@@ -9,6 +9,7 @@ ghostty
 github-cli
 github-copilot-cli
 google-chrome
+gridcraft-bin
 intellij-idea-oss
 kdenlive
 lazydocker
@@ -33,6 +34,7 @@ tree
 typora
 visual-studio-code-bin
 wget
+wordcraft-bin
 xmlstarlet
 zsh
 zsh-autosuggestions
