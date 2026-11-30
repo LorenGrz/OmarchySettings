@@ -154,7 +154,8 @@ apply_default_browser() {
     omarchy default browser "$browser" || { log "default browser failed; run: omarchy default browser $browser"; return; }
   fi
 
-  desktop_id="$(xdg-settings get default-web-browser 2>/dev/null || true)"
+  # Plain `xdg-settings get` answers omarchy-browser.desktop (Omarchy's wrapper), not the browser itself.
+  desktop_id="$(omarchy-cmd-default-browser 2>/dev/null || true)"
   if [ -z "$desktop_id" ]; then
     log "could not read the default browser; PDFs keep their current handler"
   elif [ "$(xdg-mime query default application/pdf)" != "$desktop_id" ]; then
