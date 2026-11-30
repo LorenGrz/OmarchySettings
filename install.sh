@@ -148,7 +148,7 @@ apply_default_browser() {
   fi
 
   browser="$(tr -d '\n' <"$pref_file")"
-  [ -n "$browser" ] || return
+  [ -n "$browser" ] || return 0
 
   if [ "$(omarchy default browser)" != "$browser" ]; then
     omarchy default browser "$browser" || { log "default browser failed; run: omarchy default browser $browser"; return; }
@@ -159,7 +159,7 @@ apply_default_browser() {
   if [ -z "$desktop_id" ]; then
     log "could not read the default browser; PDFs keep their current handler"
   elif [ "$(xdg-mime query default application/pdf)" != "$desktop_id" ]; then
-    xdg-mime default "$desktop_id" application/pdf && log "PDFs open in: $desktop_id"
+    if xdg-mime default "$desktop_id" application/pdf; then log "PDFs open in: $desktop_id"; else log "could not set the PDF handler; run: xdg-mime default $desktop_id application/pdf"; fi
   else
     log "ok: default browser $browser"
   fi

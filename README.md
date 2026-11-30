@@ -27,7 +27,7 @@ of the private `omarchy-loren` repo); without it they do everything, exactly as 
 ./install.sh --group terminal      # link/apply only that group
 ```
 
-- `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice, theme, default browser (`preferences/default-browser`, also opens PDFs), shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
+- `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice splash patch (only if it is installed), theme, default browser (`preferences/default-browser`, also opens PDFs), shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
 - `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
 - `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus web apps, VS Code extensions and the removals in `remove.txt`.
 
