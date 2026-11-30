@@ -5,3 +5,5 @@ networkmanager-openvpn
 tailscale
 qt5-wayland
 owe-lockfeed
+# Navegador por defecto: install.sh --group defaults lo aplica (preferences/default-browser).
+google-chrome

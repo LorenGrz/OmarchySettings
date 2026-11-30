@@ -1,0 +1,15 @@
+# Paquetes que trae Omarchy y que no quiero (./packages.sh los desinstala; grupo apps).
+# --export no toca esta lista: se mantiene a mano.
+# Visores de documentos: los PDF se abren en Chrome (preferences/default-browser).
+evince
+papers
+# Vista previa de Nautilus (barra espaciadora): depende de papers, sale con él.
+sushi
+# Office: lo reemplazan WordCraft, GridCraft y DeckCraft de ArtCraft (pacman.txt y aur.txt).
+libreoffice-fresh
+# Lo reemplazan las apps de ArtCraft (pacman.txt y aur.txt).
+pinta
+# El navegador por defecto es Chrome; los web apps de Omarchy funcionan con él.
+chromium
+# Web apps (nombre del .desktop) que instala Omarchy y no quiero.
+webapp:HEY

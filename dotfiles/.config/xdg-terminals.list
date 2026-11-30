@@ -1,3 +1,5 @@
 # Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used
+# foot abre en ~30 ms, mucho antes que Ghostty; Ghostty queda instalado como alternativa.
+foot.desktop
 com.mitchellh.ghostty.desktop

@@ -27,9 +27,9 @@ of the private `omarchy-loren` repo); without it they do everything, exactly as 
 ./install.sh --group terminal      # link/apply only that group
 ```
 
-- `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice, theme, shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
+- `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice splash patch (only if it is installed), theme, default browser (`preferences/default-browser`, also opens PDFs), shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
 - `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
-- `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus web apps and VS Code extensions.
+- `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus web apps, VS Code extensions and the removals in `remove.txt`.
 
 A dotfile outside those lists is treated as `defaults` (with a log line). New packages exported with `--export` fall into `apps`.
 
@@ -70,6 +70,7 @@ check `git diff` before committing.
 - `packages/aur.txt`: AUR packages (`omarchy pkg aur add`);
 - `packages/webapps.txt`: web apps as `name|url|icon` (`omarchy webapp install`). Slack goes here on purpose: the web app instead of the native client, which is removed if present;
 - `packages/vscode-extensions.txt`: VS Code extensions (`code --install-extension`, skipped if VS Code is missing). `--export` refreshes it and leaves out `local.*` (the Omarchy theme extension, not on the marketplace);
+- `packages/remove.txt`: what Omarchy ships that this setup replaces, removed after the installs above (`omarchy pkg drop`; `webapp:<name>` lines go through `omarchy webapp remove`). Kept by hand: `--export` does not touch it ([ADR 0003](docs/decisions/0003-remove-list.md));
 - the Pokémon art for `pokefetch` (`pokemon-colorscripts`, plain ANSI text cloned into `~/.local/share/pokemon-colorscripts`);
 - user services that must be enabled (`owed`, `bt-agent`).
 
@@ -86,12 +87,13 @@ Omarchy already installs and machine-specific packages such as microcode, kernel
 If you are running from a restricted shell, a container, Codex, or any environment where desktop reloads or `dconf` writes may fail, run only the dotfile linking step:
 
 ```bash
-OMARCHY_SETTINGS_APPLY_THEME=0 OMARCHY_SETTINGS_RELOAD_DESKTOP=0 ./install.sh
+OMARCHY_SETTINGS_APPLY_THEME=0 OMARCHY_SETTINGS_DEFAULT_BROWSER=0 OMARCHY_SETTINGS_RELOAD_DESKTOP=0 ./install.sh
 ```
 
 This still installs the dotfiles, but skips:
 
 - `omarchy theme set`;
+- `omarchy default browser` and the `application/pdf` handler (`xdg-mime`);
 - `hyprctl reload`;
 - `omarchy restart shell` (bar and launcher; Omarchy no longer ships waybar/walker restarts);
 - `omarchy restart terminal`.
@@ -134,8 +136,9 @@ Things the scripts do not do, learned on the last fresh install:
 5. Creates a symlink from `~/.config/...` to the repo file.
 6. Sets the login shell to `/usr/bin/zsh` when possible.
 7. Applies the preferred Omarchy theme from `preferences/current-theme`.
-8. Creates the dynamic btop theme symlink.
-9. Reloads Hyprland and restarts Waybar/Walker/terminal when possible.
+8. Sets the default browser from `preferences/default-browser` (skipped with a log line if it is not installed) and makes it the `application/pdf` handler.
+9. Creates the dynamic btop theme symlink.
+10. Reloads Hyprland and restarts Waybar/Walker/terminal when possible.
 
 Since Omarchy quattro, Hyprland is configured natively in Lua (`~/.config/hypr/hyprland.lua`) instead of sourced `.conf` files. It `require()`s `hypr.monitors`, `hypr.input`, `hypr.bindings`, and `hypr.looknfeel` by module name, so simply symlinking the matching `.lua` files into `~/.config/hypr/` is enough — no explicit sourcing step is needed anymore.
 
@@ -182,6 +185,8 @@ dotfiles/.config/xdg-terminals.list
 dotfiles/.zprofile
 dotfiles/.zshrc
 preferences/current-theme
+preferences/default-browser
+packages/remove.txt
 system/etc/NetworkManager/dispatcher.d/90-captive-portal
 ```
 
@@ -241,7 +246,7 @@ Personal overrides from this repo
 Runtime toggles
 ```
 
-Omarchy updates can safely update `~/.local/share/omarchy/` because this repo never edits that directory. Personal files live under `~/.config` and are installed as symlinks. If an Omarchy migration recreates a tracked config file, the `post-update.d/apply-omarchy-settings` hook runs `install.sh` again in a conservative mode to restore the symlinks without reapplying themes or changing the login shell.
+Omarchy updates can safely update `~/.local/share/omarchy/` because this repo never edits that directory. Personal files live under `~/.config` and are installed as symlinks. If an Omarchy migration recreates a tracked config file, the `post-update.d/apply-omarchy-settings` hook runs `install.sh` again in a conservative mode to restore the symlinks without reapplying themes, resetting the default browser or changing the login shell.
 
 The important override files are:
 
