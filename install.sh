@@ -138,6 +138,32 @@ apply_theme() {
   fi
 }
 
+# preferences/default-browser holds an `omarchy default browser` name (chrome, brave...).
+# PDFs open in that browser too: Omarchy's document viewers are in packages/remove.txt.
+apply_default_browser() {
+  local pref_file="$ROOT_DIR/preferences/default-browser" browser desktop_id
+
+  if [ "${OMARCHY_SETTINGS_DEFAULT_BROWSER:-1}" = "0" ] || [ ! -f "$pref_file" ] || ! has_cmd omarchy; then
+    return
+  fi
+
+  browser="$(tr -d '\n' <"$pref_file")"
+  [ -n "$browser" ] || return
+
+  if [ "$(omarchy default browser)" != "$browser" ]; then
+    omarchy default browser "$browser" || { log "default browser failed; run: omarchy default browser $browser"; return; }
+  fi
+
+  desktop_id="$(xdg-settings get default-web-browser 2>/dev/null || true)"
+  if [ -z "$desktop_id" ]; then
+    log "could not read the default browser; PDFs keep their current handler"
+  elif [ "$(xdg-mime query default application/pdf)" != "$desktop_id" ]; then
+    xdg-mime default "$desktop_id" application/pdf && log "PDFs open in: $desktop_id"
+  else
+    log "ok: default browser $browser"
+  fi
+}
+
 ensure_btop_theme_link() {
   local target="$HOME/.config/btop/themes/current.theme"
   local source="$HOME/.config/omarchy/current/theme/btop.theme"
@@ -276,6 +302,7 @@ main() {
       ensure_libreoffice_no_splash
       ensure_zsh_login_shell
       apply_theme
+      apply_default_browser
       ensure_btop_theme_link
       reload_desktop
       ;;
@@ -283,6 +310,7 @@ main() {
       install_system_files
       ensure_libreoffice_no_splash
       apply_theme
+      apply_default_browser
       reload_desktop desktop
       ;;
     terminal)

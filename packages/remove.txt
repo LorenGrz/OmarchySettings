@@ -1,0 +1,13 @@
+# Paquetes que trae Omarchy y que no quiero (./packages.sh los desinstala; grupo apps).
+# --export no toca esta lista: se mantiene a mano.
+# Visores de documentos: los PDF se abren en Chrome (preferences/default-browser).
+evince
+papers
+# Office: lo reemplaza ArtCraft (storytold-office en aur.txt).
+libreoffice-fresh
+# Lo reemplazan las apps de ArtCraft (storytold-suite en aur.txt).
+pinta
+# El navegador por defecto es Chrome; los web apps de Omarchy funcionan con él.
+chromium
+# Web apps (nombre del .desktop) que instala Omarchy y no quiero.
+webapp:HEY

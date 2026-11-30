@@ -8,3 +8,5 @@ insomnia-bin
 kiro-ide
 mongodb-compass-bin
 orca-ide-bin
+storytold-office
+storytold-suite

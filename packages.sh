@@ -3,6 +3,7 @@
 #   packages/pacman.txt   paquetes de los repos (incluye el de Omarchy) que agregué encima de Omarchy
 #   packages/aur.txt      paquetes de AUR
 #   packages/webapps.txt  web apps (nombre|url|ícono); Slack va como web app, no la app nativa
+#   packages/remove.txt   lo que trae Omarchy y no quiero: paquetes y web apps (webapp:<nombre>); se desinstala
 #   packages/vscode-extensions.txt  extensiones de VS Code (code --install-extension; grupo apps)
 #   + arte de pokemon-colorscripts para pokefetch (pokémon + fastfetch al abrir la terminal; solo texto, sin código)
 #   + servicios de usuario que tienen que quedar habilitados
@@ -10,8 +11,8 @@
 #   ./packages.sh --group defaults|terminal|apps   instala solo ese grupo
 #   ./packages.sh --list defaults|terminal|apps    muestra qué instalaría (no instala ni pide sudo)
 #   packages/defaults.txt y packages/terminal.txt definen esos dos grupos; apps = el resto de pacman.txt + aur.txt
-#   + webapps.txt + vscode-extensions.txt. defaults habilita owed/bt-agent; terminal clona el arte de pokémon.
-# Idempotente: lo que ya está se saltea. Las listas se regeneran con: ./packages.sh --export
+#   + webapps.txt + vscode-extensions.txt + remove.txt. defaults habilita owed/bt-agent; terminal clona el arte de pokémon.
+# Idempotente: lo que ya está se saltea. Las listas se regeneran con: ./packages.sh --export (remove.txt no: va a mano)
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -103,6 +104,26 @@ install_webapps() {
   done <"$PKG_DIR/webapps.txt"
 }
 
+# Va después de instalar: los reemplazos (Chrome, ArtCraft) ya están cuando se saca lo de Omarchy.
+remove_unwanted() {
+  local item pkgs=()
+  [[ -f "$PKG_DIR/remove.txt" ]] || return 0
+  while IFS= read -r item; do
+    case "$item" in
+      webapp:*)
+        if grep -qs '^Exec=.*omarchy-\(launch-webapp\|webapp-handler\)' "$HOME/.local/share/applications/${item#webapp:}.desktop"; then
+          omarchy webapp remove "${item#webapp:}" && log "web app quitada: ${item#webapp:}"
+        fi
+        ;;
+      *) pkgs+=("$item") ;;
+    esac
+  done < <(list "$PKG_DIR/remove.txt")
+  if ((${#pkgs[@]})); then
+    log "desinstalando lo que sobre de: ${pkgs[*]}"
+    omarchy pkg drop "${pkgs[@]}" || log "no pude desinstalar todo; reintentá con: omarchy pkg drop <paquete>"
+  fi
+}
+
 install_vscode_extensions() {
   local ext installed
   if ! command -v code >/dev/null; then
@@ -163,6 +184,7 @@ list_group() {
         [[ -z "$name" || "$name" == \#* ]] || echo "# web app: $name"
       done <"$PKG_DIR/webapps.txt"
       list "$PKG_DIR/vscode-extensions.txt" | sed 's/^/# extensión de VS Code: /'
+      if [[ -f "$PKG_DIR/remove.txt" ]]; then list "$PKG_DIR/remove.txt" | sed "s/^/# se desinstala: /"; fi
       ;;
   esac
 }
@@ -174,7 +196,7 @@ install_group() {
   case "$1" in
     defaults) enable_services "$SERVICES_defaults" ;;
     terminal) install_pokemon_art ;;
-    apps) install_webapps; install_vscode_extensions ;;
+    apps) install_webapps; install_vscode_extensions; remove_unwanted ;;
   esac
   log "listo ($1)"
 }
@@ -183,6 +205,6 @@ case "${1:-}" in
   --export) export_lists ;;
   --list) list_group "${2:-}" ;;
   --group) install_group "${2:-}" ;;
-  "") keep_sudo; install_packages; install_webapps; install_vscode_extensions; install_pokemon_art; enable_services; log "listo" ;;
+  "") keep_sudo; install_packages; install_webapps; install_vscode_extensions; remove_unwanted; install_pokemon_art; enable_services; log "listo" ;;
   *) usage; exit 1 ;;
 esac

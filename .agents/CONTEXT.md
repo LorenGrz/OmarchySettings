@@ -19,4 +19,6 @@ See AGENTS.md for detected commands.
 
 - Terminal: zsh prompt pinned to the bottom (`dotfiles/.config/zsh/bottom-prompt.zsh`) and pokefetch redrawn on resize until the first command; both tested in real Ghostty with Hyprland tiling (2026-11-08).
 
-Last validated: 2026-11-08
+- Default terminal: foot (first in `xdg-terminals.list`), Ghostty kept as fallback; default browser Chrome, which also opens PDFs (2026-11-30).
+
+Last validated: 2026-11-30
