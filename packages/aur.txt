@@ -1,6 +1,3 @@
-android-sdk-cmdline-tools-latest
-android-studio
-ani-cli
 antigravity
 antigravity-cli
 claude
@@ -9,10 +6,7 @@ designcraft-bin
 effectcraft-bin
 filmcraft-bin
 gridcraft-bin
-insomnia-bin
-kiro-ide
 lightcraft-bin
-mongodb-compass-bin
 orca-ide-bin
 pdfcraft-bin
 photocraft-bin

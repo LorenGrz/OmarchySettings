@@ -1,5 +1,4 @@
 aws-cli-v2
-brave-bin
 clang
 cppdap
 cursor-bin
