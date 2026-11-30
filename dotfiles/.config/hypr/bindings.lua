@@ -69,6 +69,9 @@ if o.dictation_installed and o.dictation_installed() then
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 
+-- AltGr (Right Alt) is needed for typing ñ: drop Omarchy's push-to-talk on it.
+hl.unbind("ALT + Alt_R") -- was: Start/Stop dictation (push-to-talk)
+
 -- Switch monitor focus with Super + Ctrl + arrows (Ctrl + Alt + Tab still works).
 o.rebind("SUPER + CTRL + LEFT", "Focus left monitor", hl.dsp.focus({ monitor = "l" })) -- was: Move grouped window focus left
 o.rebind("SUPER + CTRL + RIGHT", "Focus right monitor", hl.dsp.focus({ monitor = "r" })) -- was: Move grouped window focus right
