@@ -104,7 +104,8 @@ install_webapps() {
   done <"$PKG_DIR/webapps.txt"
 }
 
-# Va después de instalar: los reemplazos (Chrome, ArtCraft) ya están cuando se saca lo de Omarchy.
+# Va después de instalar, así ArtCraft ya está cuando se saca lo de Omarchy. Chrome está en el grupo defaults:
+# si se corre --group apps sin defaults antes, chromium se deja para no quedar sin navegador.
 remove_unwanted() {
   local item pkgs=()
   [[ -f "$PKG_DIR/remove.txt" ]] || return 0
@@ -115,6 +116,10 @@ remove_unwanted() {
           if omarchy webapp remove "${item#webapp:}"; then log "web app quitada: ${item#webapp:}"
           else log "no pude quitar el web app ${item#webapp:}; reintentá con: omarchy webapp remove ${item#webapp:}"; fi
         fi
+        ;;
+      chromium)
+        if command -v google-chrome-stable >/dev/null; then pkgs+=("$item")
+        else log "chromium se queda: falta Chrome (corré ./packages.sh --group defaults)"; fi
         ;;
       *) pkgs+=("$item") ;;
     esac

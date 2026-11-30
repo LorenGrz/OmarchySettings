@@ -140,7 +140,7 @@ apply_theme() {
 
 # Desktop file of an `omarchy default browser` name, only if it is installed.
 browser_desktop_file() {
-  local id
+  local id dir
   case "$1" in
     chrome) id="google-chrome.desktop" ;;
     brave) id="brave-browser.desktop" ;;

@@ -10,9 +10,9 @@ Accepted
 
 ## Context
 
-This setup replaces several apps that Omarchy installs by default, plus Papers, which was on the author's machine
-(Omarchy 4.5 ships Evince, not Papers; `omarchy pkg drop` skips what is not installed): LibreOffice and Pinta (replaced by the ten ArtCraft
-apps, installed as their prebuilt `*craft-bin` AUR packages because building them from source takes hours), the
+This setup replaces several apps that Omarchy installs by default, plus Papers, pulled in as a dependency of `sushi`: LibreOffice and Pinta (replaced by the ten ArtCraft
+apps, installed as their prebuilt `*craft-bin` packages (eight from the AUR, GridCraft and WordCraft from the Omarchy
+repo) because building them from source takes hours), the
 document viewers Evince and Papers (PDFs open in the default browser) with `sushi`, Nautilus's quick previewer, which
 depends on Papers, Chromium (Chrome is the default browser; Omarchy web apps accept it) and the HEY web app. `packages.sh`
 could only install, so a fresh Omarchy install plus this repo brought them all back, and the removals had to be
@@ -22,7 +22,8 @@ repeated by hand on each machine.
 
 `packages/remove.txt` lists what to remove, one item per line: a package name, or `webapp:<name>` for a web app
 launcher. `packages.sh` removes them after installing everything else (so the replacements are already there), with
-`omarchy pkg drop` (skips what is not installed) and `omarchy webapp remove`. It runs in the `apps` group and in the
+`omarchy pkg drop` (skips what is not installed) and `omarchy webapp remove`. Chrome is in the `defaults` group, so
+`chromium` is kept, with a log line, when `--group apps` runs without Chrome installed. It runs in the `apps` group and in the
 full run. `--export` does not generate it: the list is kept by hand.
 
 The default browser and PDF handler that replace Chromium and the viewers are a separate decision:

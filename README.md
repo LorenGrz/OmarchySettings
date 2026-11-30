@@ -246,7 +246,7 @@ Personal overrides from this repo
 Runtime toggles
 ```
 
-Omarchy updates can safely update `~/.local/share/omarchy/` because this repo never edits that directory. Personal files live under `~/.config` and are installed as symlinks. If an Omarchy migration recreates a tracked config file, the `post-update.d/apply-omarchy-settings` hook runs `install.sh` again in a conservative mode to restore the symlinks without reapplying themes or changing the login shell.
+Omarchy updates can safely update `~/.local/share/omarchy/` because this repo never edits that directory. Personal files live under `~/.config` and are installed as symlinks. If an Omarchy migration recreates a tracked config file, the `post-update.d/apply-omarchy-settings` hook runs `install.sh` again in a conservative mode to restore the symlinks without reapplying themes, resetting the default browser or changing the login shell.
 
 The important override files are:
 
