@@ -42,12 +42,11 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOut
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidevert" })
 -- Ventanas que se reacomodan dentro del monitor: se deslizan en vez de saltar.
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "easeOutQuint" })
--- Pero una ventana mandada a un workspace de otro monitor (Super+Shift+número) entraba
--- deslizándose desde el lado contrario: ahí solo se anima el cambio de workspace.
+-- Pero una ventana mandada a otro workspace (Super+Shift+número) entraba deslizándose
+-- desde el lado contrario: ahí solo se anima el cambio de workspace.
 -- El evento llega antes de que la ventana aterrice, así que no_anim se aplica a tiempo.
 hl.on("window.move_to_workspace", function(window, workspace)
-  if not (window and workspace and window.monitor and workspace.monitor) then return end
-  if window.monitor.id == workspace.monitor.id then return end
+  if not (window and workspace) then return end
   local target = "address:" .. window.address
   hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = "1", window = target }))
   hl.timer(function()
