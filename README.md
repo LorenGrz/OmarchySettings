@@ -28,7 +28,7 @@ of the private `omarchy-loren` repo); without it they do everything, exactly as 
 ```
 
 - `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice splash patch (only if it is installed), theme, default browser (`preferences/default-browser`, also opens PDFs), shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
-- `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
+- `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, foot, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
 - `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus the ArtCraft apps, web apps, VS Code extensions and the removals in `remove.txt`.
 
 A dotfile outside those lists is treated as `defaults` (with a log line). New packages exported with `--export` fall into `apps`.

@@ -109,8 +109,16 @@ install_artcraft() {
   mapfile -t apps < <(list "$PKG_DIR/artcraft.txt")
   ((${#apps[@]})) || return 0
   if pacman -Sl artcraft >/dev/null 2>&1; then
-    log "ArtCraft: ${#apps[@]} apps del repo [artcraft]"
-    omarchy pkg add "${apps[@]}"
+    # Un <app>-bin ya instalado choca con su versión del repo y pacman --noconfirm aborta: esa app se deja como está.
+    local from_repo=()
+    for app in "${apps[@]}"; do
+      bin="${app#ai.storyteller.}-bin"
+      if pacman -Q "$bin" >/dev/null 2>&1; then log "ok: $bin (ya instalado; para pasar a [artcraft], omarchy pkg drop $bin)"
+      else from_repo+=("$app"); fi
+    done
+    ((${#from_repo[@]})) || return 0
+    log "ArtCraft: ${#from_repo[@]} apps del repo [artcraft]"
+    omarchy pkg add "${from_repo[@]}" || log "algunas de ArtCraft fallaron; reintentá con: omarchy pkg add <app>"
     return 0
   fi
   for app in "${apps[@]}"; do
@@ -224,7 +232,8 @@ list_group() {
       while IFS='|' read -r name _; do
         [[ -z "$name" || "$name" == \#* ]] || echo "# web app: $name"
       done <"$PKG_DIR/webapps.txt"
-      list "$PKG_DIR/artcraft.txt" | sed 's/^/# ArtCraft (repo [artcraft]): /'
+      if pacman -Sl artcraft >/dev/null 2>&1; then list "$PKG_DIR/artcraft.txt" | sed 's/^/# ArtCraft (repo [artcraft]): /'
+      else list "$PKG_DIR/artcraft.txt" | sed 's/^ai\.storyteller\.\(.*\)$/# ArtCraft (sin repo [artcraft]): \1-bin/'; fi
       list "$PKG_DIR/vscode-extensions.txt" | sed 's/^/# extensión de VS Code: /'
       if [[ -f "$PKG_DIR/remove.txt" ]]; then list "$PKG_DIR/remove.txt" | sed "s/^/# se desinstala: /"; fi
       ;;

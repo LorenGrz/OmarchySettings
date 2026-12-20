@@ -62,9 +62,9 @@ o.bind("SUPER + CTRL + U", "Toggle laptop display", "omarchy-hyprland-monitor-in
 o.bind("SUPER + CTRL + M", "Toggle laptop display mirroring", "omarchy-hyprland-monitor-internal-mirror toggle")
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
--- Remove these lines to give the keys back to applications.
+-- Remove these lines to give the keys back (Super + Ctrl + X to Omarchy's Agents panel).
 if o.dictation_installed and o.dictation_installed() then
-  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle") -- was: Agents
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 

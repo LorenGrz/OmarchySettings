@@ -32,4 +32,5 @@ name, so neither `pacman.txt` nor `aur.txt` carries ArtCraft.
 
 ## Consequences
 
-- A machine that adds `[artcraft]` later keeps its `-bin` packages until they are removed by hand.
+- A machine that adds `[artcraft]` later keeps the apps it already has as `-bin`: the repo version conflicts with
+  them, so `packages.sh` skips those and logs how to switch (`omarchy pkg drop <app>-bin`, then run it again).
