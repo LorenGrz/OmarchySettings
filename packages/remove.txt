@@ -5,9 +5,9 @@ evince
 papers
 # Vista previa de Nautilus (barra espaciadora): depende de papers, sale con él.
 sushi
-# Office: lo reemplazan WordCraft, GridCraft y DeckCraft de ArtCraft (pacman.txt y aur.txt).
+# Office: lo reemplazan WordCraft, GridCraft y DeckCraft de ArtCraft (artcraft.txt).
 libreoffice-fresh
-# Lo reemplazan las apps de ArtCraft (pacman.txt y aur.txt).
+# Lo reemplazan las apps de ArtCraft (artcraft.txt).
 pinta
 # El navegador por defecto es Chrome; los web apps de Omarchy funcionan con él.
 chromium
