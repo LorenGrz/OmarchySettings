@@ -1,12 +1,4 @@
-antigravity
-antigravity-cli
+android-sdk-cmdline-tools-latest
+android-studio
 claude
-deckcraft-bin
-designcraft-bin
-effectcraft-bin
-filmcraft-bin
-lightcraft-bin
 orca-ide-bin
-pdfcraft-bin
-photocraft-bin
-vectorcraft-bin

@@ -1,1 +1,6 @@
 Slack|https://app.slack.com/client|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/slack.png
+Spotify|https://open.spotify.com/|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/spotify.png
+Leetcode|https://leetcode.com/|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/leetcode.png
+Gemini|https://gemini.google.com/app|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-gemini.png
+GitHub|https://github.com/|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/github.png
+Google Drive|https://drive.google.com/drive|https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-drive.png

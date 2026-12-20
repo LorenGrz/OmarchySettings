@@ -6,9 +6,10 @@
 # output flows there. Programs that draw on the main screen (claude, codex, ...) run without the
 # region, and the prompt scrolls them up before coming back.
 #
-# Enable: sourced from ~/.zshrc. Only active in Ghostty (outside tmux) unless BOTTOM_PROMPT_FORCE=1:
+# Enable: sourced from ~/.zshrc. Only active in Ghostty or foot (outside tmux) unless BOTTOM_PROMPT_FORCE=1:
 # the resize cleanup relies on the terminal moving the saved cursor (DECSC) with the text when it reflows,
 # which Ghostty does and tmux does not (under tmux, growing the window can wipe recent output).
+# foot sets no TERM_PROGRAM, so it is recognized by the shell's parent process.
 # Turn off for a session: `bottom-prompt off` (on: `bottom-prompt on`) or BOTTOM_PROMPT=0.
 # Tunables: BOTTOM_PROMPT_RULE=0 (no separator line), BOTTOM_PROMPT_RULE_PCT (its width as % of the
 #           terminal, default 100), BOTTOM_PROMPT_RULE_CHAR, BOTTOM_PROMPT_LINES (default 4: blank line + prompt + 2 spare for completion menus),
@@ -17,7 +18,8 @@
 [[ -o interactive && -t 1 && ${TERM:-dumb} != dumb ]] || return 0
 [[ ${BOTTOM_PROMPT:-1} == 1 ]] || return 0
 if [[ ${BOTTOM_PROMPT_FORCE:-0} != 1 ]]; then
-  [[ ${TERM_PROGRAM:-} == ghostty && -z ${TMUX:-} ]] || return 0
+  [[ -z ${TMUX:-} ]] || return 0
+  [[ ${TERM_PROGRAM:-} == ghostty || $(</proc/$PPID/comm) == foot ]] 2>/dev/null || return 0
 fi
 
 typeset -gi _bp_lines=${BOTTOM_PROMPT_LINES:-4}

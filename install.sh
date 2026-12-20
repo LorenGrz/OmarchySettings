@@ -50,7 +50,7 @@ dotfile_group() {
   for pat in .config/hypr .config/omarchy .config/xdg-terminals.list; do
     if [[ "$rel" == "$pat" || "$rel" == "$pat"/* ]]; then echo defaults; return; fi
   done
-  for pat in .zshrc .zprofile .bashrc .config/zsh .config/ghostty .config/nvim .config/fastfetch .config/btop .config/git .local/bin; do
+  for pat in .zshrc .zprofile .bashrc .config/zsh .config/ghostty .config/foot .config/nvim .config/fastfetch .config/btop .config/git .local/bin; do
     if [[ "$rel" == "$pat" || "$rel" == "$pat"/* ]]; then echo terminal; return; fi
   done
   for pat in .config/Code; do

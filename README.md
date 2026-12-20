@@ -28,8 +28,8 @@ of the private `omarchy-loren` repo); without it they do everything, exactly as 
 ```
 
 - `defaults`: Hyprland/Omarchy dotfiles (`.config/hypr`, `.config/omarchy`, `xdg-terminals.list`), `system/`, LibreOffice splash patch (only if it is installed), theme, default browser (`preferences/default-browser`, also opens PDFs), shell reload; packages in `packages/defaults.txt`; enables `owed` and `bt-agent`.
-- `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
-- `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus web apps, VS Code extensions and the removals in `remove.txt`.
+- `terminal`: shell/CLI dotfiles (`.zshrc`, `.zprofile`, `.bashrc`, ghostty, foot, nvim (LazyVim), fastfetch, btop, git, `.local/bin`), login shell, btop theme link, terminal restart; packages in `packages/terminal.txt`; Pokémon art.
+- `apps`: `.config/Code`; every package in `pacman.txt`/`aur.txt` not listed in the two files above, plus the ArtCraft apps, web apps, VS Code extensions and the removals in `remove.txt`.
 
 A dotfile outside those lists is treated as `defaults` (with a log line). New packages exported with `--export` fall into `apps`.
 
@@ -68,6 +68,7 @@ check `git diff` before committing.
 
 - `packages/pacman.txt`: packages from the Arch and Omarchy repos that I added on top of Omarchy (`omarchy pkg add`);
 - `packages/aur.txt`: AUR packages (`omarchy pkg aur add`);
+- `packages/artcraft.txt`: ArtCraft apps by their `[artcraft]` name (`ai.storyteller.*`). Installed from the third-party `[artcraft]` pacman repo (getartcraft.com) when it is configured, the fastest path; otherwise as `<app>-bin` from the Omarchy repo or the AUR. `--export` keeps them out of `pacman.txt` and `aur.txt` ([ADR 0005](docs/decisions/0005-artcraft-repo-first.md));
 - `packages/webapps.txt`: web apps as `name|url|icon` (`omarchy webapp install`). Slack goes here on purpose: the web app instead of the native client, which is removed if present;
 - `packages/vscode-extensions.txt`: VS Code extensions (`code --install-extension`, skipped if VS Code is missing). `--export` refreshes it and leaves out `local.*` (the Omarchy theme extension, not on the marketplace);
 - `packages/remove.txt`: what Omarchy ships that this setup replaces, removed after the installs above (`omarchy pkg drop`; `webapp:<name>` lines go through `omarchy webapp remove`). Kept by hand: `--export` does not touch it ([ADR 0003](docs/decisions/0003-remove-list.md));

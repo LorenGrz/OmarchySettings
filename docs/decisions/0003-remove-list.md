@@ -10,6 +10,8 @@ Accepted
 
 ## Context
 
+(How the ArtCraft apps are installed changed in [ADR 0005](0005-artcraft-repo-first.md).)
+
 This setup replaces several apps that Omarchy installs by default, plus Papers, pulled in as a dependency of `sushi`: LibreOffice and Pinta (replaced by the ten ArtCraft
 apps, installed as their prebuilt `*craft-bin` packages (eight from the AUR, GridCraft and WordCraft from the Omarchy
 repo) because building them from source takes hours), the

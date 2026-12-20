@@ -1,0 +1,10 @@
+ai.storyteller.deckcraft
+ai.storyteller.designcraft
+ai.storyteller.effectcraft
+ai.storyteller.filmcraft
+ai.storyteller.gridcraft
+ai.storyteller.lightcraft
+ai.storyteller.pdfcraft
+ai.storyteller.photocraft
+ai.storyteller.vectorcraft
+ai.storyteller.wordcraft
