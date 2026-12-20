@@ -102,6 +102,17 @@ install_packages() {
   fi
 }
 
+# Nombre del paquete -bin (Omarchy o AUR) de una app de ArtCraft: ai.storyteller.wordcraft -> wordcraft-bin.
+artcraft_bin() { printf '%s-bin\n' "${1#ai.storyteller.}"; }
+
+# Apps de artcraft.txt que el repo [artcraft] instalaría: las que ya están como <app>-bin chocan con su versión del repo.
+artcraft_from_repo() {
+  local app
+  while IFS= read -r app; do
+    pacman -Q "$(artcraft_bin "$app")" >/dev/null 2>&1 || echo "$app"
+  done < <(list "$PKG_DIR/artcraft.txt")
+}
+
 # El repo [artcraft] trae los binarios listos: un solo pacman, lo más rápido. Sin ese repo (instalación nueva)
 # van los <app>-bin, también precompilados: GridCraft y WordCraft del repo de Omarchy, el resto de AUR (ADR 0005).
 install_artcraft() {
@@ -109,24 +120,23 @@ install_artcraft() {
   mapfile -t apps < <(list "$PKG_DIR/artcraft.txt")
   ((${#apps[@]})) || return 0
   if pacman -Sl artcraft >/dev/null 2>&1; then
-    # Un <app>-bin ya instalado choca con su versión del repo y pacman --noconfirm aborta: esa app se deja como está.
-    local from_repo=()
-    for app in "${apps[@]}"; do
-      bin="${app#ai.storyteller.}-bin"
-      if pacman -Q "$bin" >/dev/null 2>&1; then log "ok: $bin (ya instalado; para pasar a [artcraft], omarchy pkg drop $bin)"
-      else from_repo+=("$app"); fi
-    done
+    # pacman --noconfirm aborta ante ese choque: la app que ya está como <app>-bin se deja como está.
+    local from_repo
+    mapfile -t from_repo < <(artcraft_from_repo)
+    ((${#from_repo[@]} < ${#apps[@]})) && log "ArtCraft: las que ya están como -bin se dejan (para pasar a [artcraft]: omarchy pkg drop <app>-bin)"
     ((${#from_repo[@]})) || return 0
     log "ArtCraft: ${#from_repo[@]} apps del repo [artcraft]"
     omarchy pkg add "${from_repo[@]}" || log "algunas de ArtCraft fallaron; reintentá con: omarchy pkg add <app>"
     return 0
   fi
   for app in "${apps[@]}"; do
-    bin="${app#ai.storyteller.}-bin"
+    bin=$(artcraft_bin "$app")
     if pacman -Si "$bin" >/dev/null 2>&1; then repo_bins+=("$bin"); else aur_bins+=("$bin"); fi
   done
   log "repo [artcraft] no configurado ($ARTCRAFT_REPO_URL): ArtCraft con paquetes -bin"
-  if ((${#repo_bins[@]})); then omarchy pkg add "${repo_bins[@]}"; fi
+  if ((${#repo_bins[@]})); then
+    omarchy pkg add "${repo_bins[@]}" || log "algunos de ArtCraft fallaron; reintentá con: omarchy pkg add <app>-bin"
+  fi
   if ((${#aur_bins[@]})); then
     omarchy pkg aur add "${aur_bins[@]}" || log "algunos de ArtCraft fallaron; reintentá con: omarchy pkg aur add <app>-bin"
   fi
@@ -232,8 +242,8 @@ list_group() {
       while IFS='|' read -r name _; do
         [[ -z "$name" || "$name" == \#* ]] || echo "# web app: $name"
       done <"$PKG_DIR/webapps.txt"
-      if pacman -Sl artcraft >/dev/null 2>&1; then list "$PKG_DIR/artcraft.txt" | sed 's/^/# ArtCraft (repo [artcraft]): /'
-      else list "$PKG_DIR/artcraft.txt" | sed 's/^ai\.storyteller\.\(.*\)$/# ArtCraft (sin repo [artcraft]): \1-bin/'; fi
+      if pacman -Sl artcraft >/dev/null 2>&1; then artcraft_from_repo | sed 's/^/# ArtCraft (repo [artcraft]): /'
+      else list "$PKG_DIR/artcraft.txt" | while IFS= read -r app; do echo "# ArtCraft (sin repo [artcraft]): $(artcraft_bin "$app")"; done; fi
       list "$PKG_DIR/vscode-extensions.txt" | sed 's/^/# extensión de VS Code: /'
       if [[ -f "$PKG_DIR/remove.txt" ]]; then list "$PKG_DIR/remove.txt" | sed "s/^/# se desinstala: /"; fi
       ;;
