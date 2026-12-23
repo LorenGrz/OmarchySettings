@@ -6,6 +6,7 @@
 hl.config({
   input = {
     kb_layout = "us",
+    kb_variant = "altgr-intl", -- English (US, intl., with AltGr dead keys): AltGr+n = ñ
     kb_options = "compose:caps", -- ,grp:alts_toggle
 
     -- Change speed of keyboard repeat.
