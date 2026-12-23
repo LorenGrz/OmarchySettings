@@ -37,3 +37,11 @@ o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.2 })
 -- the active window on hover like every other app. Remove this line if IDE
 -- popups/autocomplete start losing focus.
 o.window("^(jetbrains-.*)$", { no_follow_mouse = false })
+
+-- Invert Omarchy's 3-finger horizontal swipe to match natural scrolling:
+-- swipe left goes to the next workspace, swipe right to the previous one.
+-- Hyprland rejects a second gesture on the same fingers/direction, so unset first.
+hl.gesture({ fingers = 3, direction = "left", action = "unset" })
+hl.gesture({ fingers = 3, direction = "right", action = "unset" })
+hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r+1" })) end })
+hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ workspace = "r-1" })) end })
