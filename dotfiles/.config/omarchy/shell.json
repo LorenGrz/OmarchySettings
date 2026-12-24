@@ -67,6 +67,10 @@
     "position": "top"
   },
   "dock": {
+    "background": "none",
+    "pinned": [
+      "omarchy-agent"
+    ],
     "visibility": "hidden"
   },
   "idle": {
