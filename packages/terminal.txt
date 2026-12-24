@@ -21,3 +21,6 @@ nodejs-nopt
 semver
 rhash
 libqalculate
+git-delta
+gitleaks
+hurl

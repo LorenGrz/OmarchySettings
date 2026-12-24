@@ -7,6 +7,7 @@ catppuccin.catppuccin-vsc
 dsznajder.es7-react-js-snippets
 enkia.tokyo-night
 esbenp.prettier-vscode
+expo.vscode-expo-tools
 formulahendry.code-runner
 fwcd.kotlin
 grapecity.gc-excelviewer

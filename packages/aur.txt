@@ -1,3 +1,2 @@
-android-studio
 claude
 orca-ide-bin

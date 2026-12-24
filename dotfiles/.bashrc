@@ -17,7 +17,7 @@ source "$OMARCHY_PATH/default/bash/rc"
 [[ -t 1 ]] && command -v pokefetch >/dev/null 2>&1 && pokefetch
 
 # Add your own exports, aliases, and functions here.
-# SDK de Android Studio: un solo SDK, en $HOME (el paquete android-sdk-cmdline-tools-latest crea otro en /opt).
+# SDK de Android (sin Android Studio): uno solo, en $HOME (el paquete android-sdk-cmdline-tools-latest crea otro en /opt).
 if [[ -d "$HOME/Android/Sdk" ]]; then
   export ANDROID_HOME="$HOME/Android/Sdk" ANDROID_SDK_ROOT="$HOME/Android/Sdk"
   export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin"

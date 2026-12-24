@@ -6,9 +6,12 @@ claude-code
 cppdap
 dotnet-runtime-9.0
 ghostty
+git-delta
 github-cli
 github-copilot-cli
+gitleaks
 google-chrome
+hurl
 jdk21-openjdk
 lazydocker
 libqalculate
@@ -23,6 +26,7 @@ owe-lockfeed
 qt5-wayland
 rhash
 rust
+scrcpy
 semver
 snapshot
 steam
