@@ -1,4 +1,3 @@
-android-sdk-cmdline-tools-latest
 android-studio
 claude
 orca-ide-bin
