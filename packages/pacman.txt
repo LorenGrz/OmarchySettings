@@ -30,7 +30,6 @@ snapshot
 steam
 tailscale
 tree
-typora
 visual-studio-code-bin
 wget
 xmlstarlet
