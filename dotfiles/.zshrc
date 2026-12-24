@@ -3,6 +3,11 @@ export OMARCHY_PATH="/usr/share/omarchy"
 export PATH="$OMARCHY_PATH/bin:$PATH:$HOME/.local/bin"
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME/bin:$PATH"
+# SDK de Android Studio: un solo SDK, en $HOME (el paquete android-sdk-cmdline-tools-latest crea otro en /opt).
+if [[ -d "$HOME/Android/Sdk" ]]; then
+  export ANDROID_HOME="$HOME/Android/Sdk" ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+  export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin"
+fi
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 [[ $- != *i* ]] && return

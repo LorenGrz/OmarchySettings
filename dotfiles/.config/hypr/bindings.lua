@@ -34,7 +34,6 @@ o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", 
 o.bind("SUPER + SHIFT + K", "Slack", { webapp = "https://app.slack.com/client", focus = true })
 o.bind("SUPER + SHIFT + L", "Google Chat", { webapp = "https://chat.google.com/", focus = true })
 o.bind("SUPER + SHIFT + V", "VSCode", "code")
-o.bind("SUPER + SHIFT + Z", "Zed", "zeditor")
 o.rebind("SUPER + SHIFT + O", "Orca", { launch = "orca-ide", focus = "^orca$" }) -- was: Obsidian
 o.bind("SUPER + SHIFT + CTRL + W", "Cerrar ventana activa", "hyprctl dispatch closewindow")
 o.bind("SUPER + SHIFT + ALT + CTRL + W", "Forzar cierre de ventana activa", "kill -9 $(hyprctl activewindow -j | jq '.pid')")

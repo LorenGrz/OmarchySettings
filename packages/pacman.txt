@@ -4,14 +4,12 @@ aws-cli-v2
 clang
 claude-code
 cppdap
-cursor-bin
-dbeaver
-discord
 dotnet-runtime-9.0
 ghostty
 github-cli
 github-copilot-cli
 google-chrome
+jdk21-openjdk
 lazydocker
 libqalculate
 llvm

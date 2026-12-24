@@ -181,7 +181,6 @@ dotfiles/.config/omarchy/branding/about.txt
 dotfiles/.config/omarchy/branding/screensaver.txt
 dotfiles/.config/omarchy/hooks/post-update.d/apply-omarchy-settings
 dotfiles/.config/omarchy/hooks/post-update.d/update-codex
-dotfiles/.config/omarchy/hooks/theme-set
 dotfiles/.config/xdg-terminals.list
 dotfiles/.zprofile
 dotfiles/.zshrc
