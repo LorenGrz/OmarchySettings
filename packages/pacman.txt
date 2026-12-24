@@ -2,6 +2,7 @@ antigravity
 antigravity-cli
 aws-cli-v2
 clang
+claude-code
 cppdap
 cursor-bin
 dbeaver
@@ -18,6 +19,8 @@ neovim
 node-gyp
 nodejs-nopt
 obs-studio
+openai-codex
+opencode
 owe-lockfeed
 qt5-wayland
 rhash
