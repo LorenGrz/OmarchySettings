@@ -15,6 +15,13 @@
 	algorithm = histogram    # Clearer diffs on moved/edited lines
 	colorMoved = plain       # Highlight moved blocks in diffs
 	mnemonicPrefix = true    # More intuitive refs in diff output
+[core]
+	pager = delta            # Only on a terminal; piped output stays plain
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true          # n / N jump between files
+	line-numbers = true
 [commit]
 	verbose = true           # Include diff comment in commit message template
 [column]

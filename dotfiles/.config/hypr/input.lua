@@ -33,12 +33,6 @@ hl.config({
 o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
 o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.2 })
 
--- Omarchy disables focus-follows-mouse for JetBrains IDEs
--- (default/hypr/apps/jetbrains.lua). Re-enable it so Android Studio becomes
--- the active window on hover like every other app. Remove this line if IDE
--- popups/autocomplete start losing focus.
-o.window("^(jetbrains-.*)$", { no_follow_mouse = false })
-
 -- Invert Omarchy's 3-finger horizontal swipe to match natural scrolling:
 -- swipe left goes to the next workspace, swipe right to the previous one.
 -- Hyprland rejects a second gesture on the same fingers/direction, so unset first.

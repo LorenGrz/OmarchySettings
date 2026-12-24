@@ -1,0 +1,4 @@
+# Diffs con delta (el mismo pager que git).
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never

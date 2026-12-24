@@ -1,0 +1,26 @@
+{
+  // Android sin Android Studio: Ctrl+Shift+P > "Tasks: Run Task".
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Android: abrir emulador",
+      "detail": "Abre el primer emulador creado",
+      "type": "shell",
+      "command": "setsid -f ${userHome}/Android/Sdk/emulator/emulator -avd \"$(${userHome}/Android/Sdk/emulator/emulator -list-avds | head -1)\" >/dev/null 2>&1",
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Expo: correr en Android",
+      "detail": "Compila, instala y abre la app en el emulador o el celular, con recarga al guardar",
+      "type": "shell",
+      "command": "npx expo run:android",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "ANDROID_HOME": "${userHome}/Android/Sdk", "JAVA_HOME": "/usr/lib/jvm/default" }
+      },
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}
